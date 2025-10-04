@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureVault - Password Manager</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiU2VjdXJlVmF1bHQiLCJzaG9ydF9uYW1lIjoiU2VjdXJlVmF1bHQiLCJzdGFydF91cmwiOiIvIiwiZGlzcGxheSI6InN0YW5kYWxvbmUiLCJ0aGVtZV9jb2xvciI6IiMxYTM2NWQiLCJiYWNrZ3JvdW5kX2NvbG9yIjoiIzFhMjAyYyJ9">
+</head>
+<body>
+    <!-- Navigation Header -->
+    <header class="header" id="header" style="display: none;">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <h2>🔐 SecureVault</h2>
+                </div>
+                <nav class="nav">
+                    <button class="nav-btn" id="navGenerator">Generator</button>
+                    <button class="nav-btn" id="navVault">Vault</button>
+                    <button class="btn btn--sm btn--outline" id="quickGenerate">Quick Generate</button>
+                </nav>
+                <div class="user-menu">
+                    <span class="user-email" id="userEmail"></span>
+                    <button class="btn btn--sm btn--secondary" id="logoutBtn">Logout</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Landing/Auth Page -->
+    <section class="page" id="authPage">
+        <div class="auth-container">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <h1>🔐 SecureVault</h1>
+                    <p>Secure Password Generator & Vault</p>
+                </div>
+                
+                <div class="auth-tabs">
+                    <button class="auth-tab active" id="loginTab">Login</button>
+                    <button class="auth-tab" id="signupTab">Sign Up</button>
+                </div>
+
+                <!-- Login Form -->
+                <form class="auth-form" id="loginForm">
+                    <div class="form-group">
+                        <label class="form-label" for="loginEmail">Email</label>
+                        <input type="email" class="form-control" id="loginEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="loginPassword">Password</label>
+                        <input type="password" class="form-control" id="loginPassword" required>
+                    </div>
+                    <button type="submit" class="btn btn--primary btn--full-width">Login</button>
+                </form>
+
+                <!-- Signup Form -->
+                <form class="auth-form hidden" id="signupForm">
+                    <div class="form-group">
+                        <label class="form-label" for="signupEmail">Email</label>
+                        <input type="email" class="form-control" id="signupEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="signupPassword">Master Password</label>
+                        <input type="password" class="form-control" id="signupPassword" required minlength="8">
+                        <small class="form-help">Your master password encrypts all vault data</small>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="confirmPassword">Confirm Password</label>
+                        <input type="password" class="form-control" id="confirmPassword" required>
+                    </div>
+                    <button type="submit" class="btn btn--primary btn--full-width">Create Account</button>
+                </form>
+
+                <div class="auth-demo">
+                    <p><small>Demo Account: demo@example.com / password123</small></p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Password Generator Page -->
+    <section class="page hidden" id="generatorPage">
+        <div class="container">
+            <div class="page-header">
+                <h1>Password Generator</h1>
+                <p>Generate strong, secure passwords</p>
+            </div>
+
+            <div class="generator-container">
+                <div class="generator-card">
+                    <div class="generated-password">
+                        <input type="text" class="password-display" id="generatedPassword" readonly placeholder="Generated password will appear here">
+                        <button class="btn btn--primary copy-btn" id="copyPasswordBtn">Copy</button>
+                    </div>
+
+                    <div class="password-strength">
+                        <div class="strength-bar">
+                            <div class="strength-fill" id="strengthFill"></div>
+                        </div>
+                        <span class="strength-text" id="strengthText">Click generate to see strength</span>
+                    </div>
+
+                    <div class="generator-options">
+                        <div class="option-group">
+                            <label class="form-label">Length: <span id="lengthValue">16</span></label>
+                            <input type="range" class="length-slider" id="lengthSlider" min="8" max="50" value="16">
+                        </div>
+
+                        <div class="option-group">
+                            <div class="checkboxes">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="includeUppercase" checked>
+                                    <span>Uppercase (A-Z)</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="includeLowercase" checked>
+                                    <span>Lowercase (a-z)</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="includeNumbers" checked>
+                                    <span>Numbers (0-9)</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="includeSymbols" checked>
+                                    <span>Symbols (!@#$%...)</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="option-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="excludeSimilar">
+                                <span>Exclude similar characters (0, O, 1, l, I)</span>
+                            </label>
+                        </div>
+
+                        <button class="btn btn--primary btn--lg generate-btn" id="generateBtn">Generate Password</button>
+                    </div>
+
+                    <div class="save-to-vault">
+                        <button class="btn btn--outline" id="saveToVaultBtn" disabled>Save to Vault</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Vault Page -->
+    <section class="page hidden" id="vaultPage">
+        <div class="container">
+            <div class="page-header">
+                <h1>Password Vault</h1>
+                <div class="vault-actions">
+                    <div class="search-container">
+                        <input type="text" class="form-control search-input" id="searchInput" placeholder="Search vault items...">
+                    </div>
+                    <button class="btn btn--primary" id="addItemBtn">Add Item</button>
+                </div>
+            </div>
+
+            <div class="vault-container">
+                <div class="vault-items" id="vaultItems">
+                    <!-- Vault items will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Add/Edit Item Modal -->
+    <div class="modal hidden" id="itemModal">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Add New Item</h3>
+                <button class="modal-close" id="closeModal">&times;</button>
+            </div>
+            <form class="modal-body" id="itemForm">
+                <div class="form-group">
+                    <label class="form-label" for="itemTitle">Title</label>
+                    <input type="text" class="form-control" id="itemTitle" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="itemUsername">Username</label>
+                    <input type="text" class="form-control" id="itemUsername">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="itemPassword">Password</label>
+                    <div class="password-input-group">
+                        <input type="password" class="form-control" id="itemPassword">
+                        <button type="button" class="btn btn--secondary toggle-password" id="togglePassword">👁️</button>
+                        <button type="button" class="btn btn--secondary" id="generateForItem">Generate</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="itemUrl">URL</label>
+                    <input type="url" class="form-control" id="itemUrl">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="itemNotes">Notes</label>
+                    <textarea class="form-control" id="itemNotes" rows="3"></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn--secondary" id="cancelModal">Cancel</button>
+                    <button type="submit" class="btn btn--primary" id="saveItem">Save Item</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
